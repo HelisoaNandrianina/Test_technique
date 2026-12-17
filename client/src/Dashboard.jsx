@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Agent from './Agent.jsx';
 import { api, formatDate, GEO_LABELS } from './api.js';
 
 export default function Dashboard({ data, onSelect }) {
@@ -9,28 +10,30 @@ export default function Dashboard({ data, onSelect }) {
         <div className="card"><span>With a detected location</span><strong>{data.withLocation}</strong></div>
         <div className="card">
           <span>Notification service</span>
-          <strong className={`status ${data.connectionStatus}`}>{data.connectionStatus}</strong>
+          <strong className={`badge ${data.connectionStatus}`}>{data.connectionStatus}</strong>
         </div>
       </section>
 
       <section className="card scroll">
-        {data.agents.length === 0 ? <p>No agent is monitored yet. Choose some in the Agents tab.</p> : (
-          <table>
+        {data.agents.length === 0 ? <p className="empty">No agent is monitored yet. Choose some in the Agents tab.</p> : (
+          <table className="cards">
             <thead>
               <tr><th>Agent</th><th>Email</th><th>Last IP</th><th>Country</th><th>City</th><th>Last authentication</th><th /></tr>
             </thead>
             <tbody>
               {data.agents.map((a) => (
                 <tr key={a.id}>
-                  <td>{a.name}</td>
-                  <td>{a.email}</td>
-                  <td>{a.ipAddress ?? '—'}</td>
-                  <td>
-                    {a.country ?? <em>Unknown</em>}
-                    {GEO_LABELS[a.geoStatus] && <small>{GEO_LABELS[a.geoStatus]}</small>}
+                  <td data-label="Agent"><Agent name={a.name} /></td>
+                  <td data-label="Email">{a.email}</td>
+                  <td data-label="Last IP" className="mono">{a.ipAddress ?? '—'}</td>
+                  <td data-label="Country">
+                    <span>
+                      {a.country ?? <span className="badge">Unknown</span>}
+                      {GEO_LABELS[a.geoStatus] && <small className="badge warn">{GEO_LABELS[a.geoStatus]}</small>}
+                    </span>
                   </td>
-                  <td>{a.city ?? <em>Unknown</em>}</td>
-                  <td>{formatDate(a.loginDateTime)}</td>
+                  <td data-label="City">{a.city ?? <span className="badge">Unknown</span>}</td>
+                  <td data-label="Last authentication">{formatDate(a.loginDateTime)}</td>
                   <td><button onClick={() => onSelect(a)}>History</button></td>
                 </tr>
               ))}
@@ -64,8 +67,8 @@ function Simulator({ agents }) {
   }
 
   return (
-    <section className="card">
-      <h2>Simulate an authentication notification</h2>
+    <section className="card tool">
+      <h2>Simulate an authentication notification <span className="badge warn">Test tool</span></h2>
       <form className="row" onSubmit={submit}>
         <label>Agent
           <select name="agentId">{agents.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.email})</option>)}</select>
@@ -91,7 +94,7 @@ function Simulator({ agents }) {
             <option value="invalid_json">Invalid JSON</option>
           </select>
         </label>
-        <button>Send</button>
+        <button className="primary">Send</button>
       </form>
       <p role="status">{result}</p>
     </section>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Agent from './Agent.jsx';
 import { api, formatDate, GEO_LABELS } from './api.js';
 
 export default function History({ agent, version, onClearAgent }) {
@@ -40,7 +41,7 @@ export default function History({ agent, version, onClearAgent }) {
         {field('to', 'To', 'date')}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {!result ? <p>Loading…</p> : result.total === 0 ? <p>No authentication event matches.</p> : (
+      {!result ? <p>Loading…</p> : result.total === 0 ? <p className="empty">No authentication event matches.</p> : (
         <>
           <table>
             <thead><tr><th>Date</th><th>Agent</th><th>Email</th><th>IP</th><th>Country</th><th>Region</th><th>City</th><th>Coordinates</th></tr></thead>
@@ -48,10 +49,10 @@ export default function History({ agent, version, onClearAgent }) {
               {result.items.map((e) => (
                 <tr key={e.eventId}>
                   <td>{formatDate(e.loginDateTime)}</td>
-                  <td>{e.agentName}</td>
+                  <td><Agent name={e.agentName} /></td>
                   <td>{e.email}</td>
-                  <td>{e.ipAddress ?? '—'}</td>
-                  <td>{e.country ?? <em>Unknown</em>}{GEO_LABELS[e.geoStatus] && <small>{GEO_LABELS[e.geoStatus]}</small>}</td>
+                  <td className="mono">{e.ipAddress ?? '—'}</td>
+                  <td>{e.country ?? <em>Unknown</em>}{GEO_LABELS[e.geoStatus] && <small className="badge warn">{GEO_LABELS[e.geoStatus]}</small>}</td>
                   <td>{e.region ?? '—'}</td>
                   <td>{e.city ?? '—'}</td>
                   <td>{e.latitude != null ? `${e.latitude}, ${e.longitude}` : '—'}</td>

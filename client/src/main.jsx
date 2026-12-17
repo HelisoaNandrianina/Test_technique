@@ -23,7 +23,7 @@ function Login({ onLogin }) {
       <label>Username<input name="username" autoComplete="username" required /></label>
       <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
       {error && <p className="error" role="alert">{error}</p>}
-      <button>Sign in</button>
+      <button className="primary">Sign in</button>
     </form>
   );
 }
@@ -75,6 +75,7 @@ function App() {
   return (
     <>
       <header>
+        <div className="bar">
         <h1>Agent login locations</h1>
         <nav>
           {TABS.map((t) => (
@@ -83,6 +84,7 @@ function App() {
           ))}
           <button onClick={() => api('/logout', { method: 'POST' }).then(() => setSignedIn(false))}>Sign out</button>
         </nav>
+        </div>
       </header>
       <main>
         {error && <p className="error" role="alert">{error}</p>}

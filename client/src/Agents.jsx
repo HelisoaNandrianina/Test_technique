@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Agent from './Agent.jsx';
 import { api } from './api.js';
 
 export default function Agents({ onSaved }) {
@@ -39,7 +40,7 @@ export default function Agents({ onSaved }) {
         <label>Search by name, email or ID
           <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </label>
-        <button onClick={save}>Monitor {selected.size} agent(s)</button>
+        <button className="primary" onClick={save}>Monitor {selected.size} agent(s)</button>
         <button onClick={() => setSelected(new Set())}>Clear selection</button>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
@@ -49,7 +50,7 @@ export default function Agents({ onSaved }) {
           {result.items.map((u) => (
             <tr key={u.id}>
               <td><input type="checkbox" aria-label={`Monitor ${u.name}`} checked={selected.has(u.id)} onChange={() => toggle(u.id)} /></td>
-              <td>{u.name}</td>
+              <td><Agent name={u.name} /></td>
               <td>{u.email}</td>
               <td><code>{u.id}</code></td>
             </tr>
