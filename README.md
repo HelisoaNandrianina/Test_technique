@@ -4,6 +4,19 @@ Web application that shows the approximate last known login location of contact 
 
 **Stack:** Node.js + Express, React (Vite), SQLite, native `WebSocket`, Server-Sent Events.
 
+## Technology choices
+
+The assessment recommends C# / ASP.NET Core and accepts alternatives that are justified.
+
+| Choice | Justification |
+|---|---|
+| Node.js + Express instead of C# | React/Node.js was proposed in the invitation to this test. The application is mostly network I/O (REST calls, one WebSocket), which suits Node's asynchronous model, and uses one language on both sides. |
+| React + Vite | One of the recommended frontends. The dashboard updates without reloading the page. |
+| SQLite (`node:sqlite`) | One of the recommended databases. No server to install and no native module to compile. |
+| Native `WebSocket`, `fetch`, `node:test` | Built into Node, so Express is the only runtime dependency. |
+| Server-Sent Events | Browser updates only go from server to client, and the browser reconnects by itself. |
+| ipwho.is | HTTPS, no API key, returns all required fields. It is isolated in `server/geo.js`, so it can be replaced by an approved provider. |
+
 ## Quick start
 
 Requirements: Node.js 22.13 or newer.
