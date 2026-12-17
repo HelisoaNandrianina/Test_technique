@@ -1,0 +1,71 @@
+import { useEffect, useState } from 'react';
+import { api, formatDate, GEO_LABELS } from './api.js';
+
+export default function History({ agent, version, onClearAgent }) {
+  const [filters, setFilters] = useState({ name: '', country: '', from: '', to: '' });
+  const [page, setPage] = useState(1);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let stale = false;
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams({ page, name: filters.name, country: filters.country });
+      if (agent) params.set('agentId', agent.id);
+      // Days are chosen in the administrator's time zone and sent as UTC instants.
+      if (filters.from) params.set('from', new Date(`${filters.from}T00:00:00`).toISOString());
+      if (filters.to) params.set('to', new Date(`${filters.to}T23:59:59.999`).toISOString());
+      api(`/history?${params}`)
+        .then((r) => { if (!stale) { setResult(r); setError(''); } })
+        .catch((e) => { if (!stale) setError(e.message); });
+    }, 250);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [agent, filters, page, version]);
+
+  const field = (name, label, type = 'text') => (
+    <label>{label}
+      <input type={type} value={filters[name]}
+        onChange={(e) => { setFilters({ ...filters, [name]: e.target.value }); setPage(1); }} />
+    </label>
+  );
+  const pages = result ? Math.max(Math.ceil(result.total / result.pageSize), 1) : 1;
+
+  return (
+    <section className="card scroll">
+      {agent && <div className="row"><h2>History of {agent.name}</h2><button onClick={onClearAgent}>Show all agents</button></div>}
+      <div className="row">
+        {!agent && field('name', 'Agent name')}
+        {field('country', 'Country')}
+        {field('from', 'From', 'date')}
+        {field('to', 'To', 'date')}
+      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      {!result ? <p>Loading…</p> : result.total === 0 ? <p>No authentication event matches.</p> : (
+        <>
+          <table>
+            <thead><tr><th>Date</th><th>Agent</th><th>Email</th><th>IP</th><th>Country</th><th>Region</th><th>City</th><th>Coordinates</th></tr></thead>
+            <tbody>
+              {result.items.map((e) => (
+                <tr key={e.eventId}>
+                  <td>{formatDate(e.loginDateTime)}</td>
+                  <td>{e.agentName}</td>
+                  <td>{e.email}</td>
+                  <td>{e.ipAddress ?? '—'}</td>
+                  <td>{e.country ?? <em>Unknown</em>}{GEO_LABELS[e.geoStatus] && <small>{GEO_LABELS[e.geoStatus]}</small>}</td>
+                  <td>{e.region ?? '—'}</td>
+                  <td>{e.city ?? '—'}</td>
+                  <td>{e.latitude != null ? `${e.latitude}, ${e.longitude}` : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="row">
+            <button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+            <span>Page {page} / {pages} — {result.total} event(s)</span>
+            <button disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
