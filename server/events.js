@@ -1,10 +1,8 @@
-// From a raw WebSocket message to a stored authentication event.
 import { selectIp } from './geo.js';
 import { logger } from './logger.js';
 
 const AUDIT_TOPIC = /^v2\.audits\.entitytype\.AuthUser\.entityid\.([\w-]+)$/;
 
-// A real notification wraps the event: { topicName, eventBody: {...}, metadata, version }.
 export function parseNotification(raw) {
   let message;
   try {
@@ -25,7 +23,6 @@ export function parseNotification(raw) {
     return { type: 'ignored', reason: 'not a successful authentication' };
   }
 
-  // The agent is the audited entity; userId and the topic are fallbacks.
   const agentId = body.entity?.id || body.userId?.id || body.userId || topicAgentId;
   const time = new Date(body.eventTime ?? NaN);
   if (!body.id || typeof agentId !== 'string') return { type: 'invalid', reason: 'missing event id or agent id' };
@@ -47,7 +44,6 @@ export function createEventProcessor({ db, locate, onChange = () => {}, retryDel
   async function save(event) {
     const agent = db.monitoredAgent(event.agentId);
     if (!agent) return { outcome: 'ignored', reason: 'agent is not monitored' };
-    // Checked before geolocating, so a repeated event costs no lookup.
     if (db.hasEvent(event.eventId)) return { outcome: 'duplicate' };
 
     const { ip, status } = selectIp(event.remoteIp);
@@ -89,7 +85,6 @@ export function createEventProcessor({ db, locate, onChange = () => {}, retryDel
       }
     },
 
-    // Called periodically to complete events saved while the geolocation provider was failing.
     async retryGeolocations() {
       for (const event of db.pendingGeolocations()) {
         const geo = await locate(event.ipAddress);

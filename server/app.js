@@ -7,7 +7,7 @@ import { logger } from './logger.js';
 
 const DIST = fileURLToPath(new URL('../client/dist', import.meta.url));
 const USERS_CACHE_MS = 5 * 60 * 1000;
-const MAX_AGENTS = 1000; // Genesys limit of topics per channel
+const MAX_AGENTS = 1000;
 
 export function createApp({ config, db, client, processor, notifications, stream }) {
   const app = express();
@@ -26,7 +26,7 @@ export function createApp({ config, db, client, processor, notifications, stream
 
   app.post('/api/login', auth.login);
   app.post('/api/logout', auth.logout);
-  app.use('/api', auth.require); // everything below is restricted
+  app.use('/api', auth.require);
 
   let cache = { users: null, at: 0 };
   async function allUsers(force) {
@@ -52,7 +52,6 @@ export function createApp({ config, db, client, processor, notifications, stream
     if (!Array.isArray(ids) || ids.length > MAX_AGENTS) {
       return res.status(400).json({ error: `agentIds must be a list of ${MAX_AGENTS} ids at most` });
     }
-    // Names and emails come from the server side directory, never from the browser.
     const known = new Map([...db.monitoredAgents(), ...(await allUsers())].map((u) => [u.id, u]));
     db.setMonitoredAgents(ids.map((id) => known.get(id)).filter(Boolean));
     notifications?.refresh();
@@ -82,10 +81,8 @@ export function createApp({ config, db, client, processor, notifications, stream
     }));
   });
 
-  // Server-Sent Events: tells the browser to reload its data.
   app.get('/api/stream', (req, res) => stream.add(req, res));
 
-  // Builds a notification shaped like the real one and sends it through the same code path.
   app.post('/api/simulate', async (req, res) => {
     if (!config.simulatorEnabled) return res.status(404).json({ error: 'Simulator disabled' });
     const { agentId, ip = '', scenario = 'success', eventId } = req.body ?? {};
@@ -115,7 +112,6 @@ export function createApp({ config, db, client, processor, notifications, stream
 
   if (existsSync(DIST)) app.use(express.static(DIST));
 
-  // Express 5 forwards rejected promises here. No internal detail is sent to the browser.
   app.use((error, req, res, next) => {
     logger.error(`${req.method} ${req.path}`, error);
     if (res.headersSent) return next(error);

@@ -7,7 +7,7 @@ export default function Agents({ onSaved }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [result, setResult] = useState(null);
-  const [selected, setSelected] = useState(null); // Set of agent ids, kept across pages
+  const [selected, setSelected] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {

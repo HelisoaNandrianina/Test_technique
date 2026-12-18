@@ -1,4 +1,3 @@
-// Genesys Cloud REST client: OAuth 2.0 Client Credentials, token renewal, retries.
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class GenesysError extends Error {
@@ -9,8 +8,8 @@ export class GenesysError extends Error {
 }
 
 export function createGenesysClient(config, { fetchFn = fetch, now = Date.now, wait = sleep } = {}) {
-  let token = null; // { value, expiresAt }
-  let pending = null; // shared by concurrent callers so only one token is requested
+  let token = null;
+  let pending = null;
 
   async function requestToken() {
     const basic = Buffer.from(`${config.clientId}:${config.clientSecret}`).toString('base64');
@@ -22,7 +21,6 @@ export function createGenesysClient(config, { fetchFn = fetch, now = Date.now, w
     });
     if (!response.ok) throw new GenesysError(`Token request failed (HTTP ${response.status})`, response.status);
     const body = await response.json();
-    // Renewed 60 s before the real expiry.
     token = { value: body.access_token, expiresAt: now() + (body.expires_in - 60) * 1000 };
     return token.value;
   }
@@ -33,7 +31,6 @@ export function createGenesysClient(config, { fetchFn = fetch, now = Date.now, w
     return pending;
   }
 
-  // Retries: once with a new token on 401, up to 3 times on 429 / 5xx.
   async function api(method, path, body) {
     let renewed = false;
     for (let attempt = 1; ; attempt++) {
@@ -67,14 +64,12 @@ export function createGenesysClient(config, { fetchFn = fetch, now = Date.now, w
       return users;
     },
     createChannel: () => api('POST', '/api/v2/notifications/channels'),
-    // PUT replaces the whole list, so removed agents are unsubscribed too.
     setSubscriptions: (channelId, agentIds) =>
       api('PUT', `/api/v2/notifications/channels/${channelId}/subscriptions`,
         agentIds.map((id) => ({ id: `v2.audits.entitytype.AuthUser.entityid.${id}` }))),
   };
 }
 
-// Demo directory used when no credentials are configured.
 export function createSimulatedClient() {
   const first = ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Faly', 'George', 'Hanta', 'Isaac', 'Julie'];
   const last = ['Martin', 'Rakoto', 'Smith', 'Dubois', 'Andria', 'Taylor'];

@@ -14,7 +14,6 @@ export default function History({ agent, version, onClearAgent }) {
     const timer = setTimeout(() => {
       const params = new URLSearchParams({ page, name: filters.name, country: filters.country });
       if (agent) params.set('agentId', agent.id);
-      // Days are chosen in the administrator's time zone and sent as UTC instants.
       if (filters.from) params.set('from', new Date(`${filters.from}T00:00:00`).toISOString());
       if (filters.to) params.set('to', new Date(`${filters.to}T23:59:59.999`).toISOString());
       api(`/history?${params}`)

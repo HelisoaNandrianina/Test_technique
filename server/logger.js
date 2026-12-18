@@ -1,4 +1,3 @@
-// Small logger. Callers never pass credentials, and this masks bearer/basic tokens as a safety net.
 const clean = (text) => String(text).replace(/(Bearer|Basic)\s+[\w.~+/=-]+/gi, '$1 ***');
 
 const write = (level) => (message, error) => {

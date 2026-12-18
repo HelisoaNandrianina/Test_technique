@@ -37,10 +37,10 @@ const SUBTITLES = {
 const TABS = Object.keys(SUBTITLES);
 
 function App() {
-  const [signedIn, setSignedIn] = useState(null); // null = checking
+  const [signedIn, setSignedIn] = useState(null);
   const [tab, setTab] = useState('Dashboard');
   const [data, setData] = useState(null);
-  const [version, setVersion] = useState(0); // bumped on each server update
+  const [version, setVersion] = useState(0);
   const [historyAgent, setHistoryAgent] = useState(null);
   const [error, setError] = useState('');
 
@@ -62,14 +62,13 @@ function App() {
     return () => window.removeEventListener('unauthorized', onUnauthorized);
   }, [load]);
 
-  // Live updates. Data is reloaded on every message and after every reconnection.
   useEffect(() => {
     if (!signedIn) return;
     const refresh = () => { load(); setVersion((v) => v + 1); };
     const source = new EventSource('/api/stream');
     source.onmessage = refresh;
     source.onopen = refresh;
-    source.onerror = () => load(); // detects an expired session
+    source.onerror = () => load();
     return () => source.close();
   }, [signedIn, load]);
 

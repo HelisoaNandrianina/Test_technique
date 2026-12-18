@@ -9,7 +9,6 @@ import { createGeolocator } from './geo.js';
 import { logger } from './logger.js';
 import { createNotificationService } from './notifications.js';
 
-// Node gives each IPv4/IPv6 address only 250 ms by default: too short on slower networks.
 setDefaultAutoSelectFamilyAttemptTimeout(2000);
 
 if (existsSync('.env')) process.loadEnvFile('.env');

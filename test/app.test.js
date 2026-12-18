@@ -1,4 +1,3 @@
-// The scenarios of section 7 of the assessment, without any real Genesys or network access.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -37,7 +36,7 @@ test('successful logins update the right agent with the latest location', async 
   assert.equal(latest(db, B.id).city, 'Paris');
 
   await processor.handle(notification(A, { id: '3', ip: ['203.0.113.5'], time: '2025-04-11T09:00:00Z' }));
-  await processor.handle(notification(A, { id: '4', time: '2025-04-01T09:00:00Z' })); // late, older
+  await processor.handle(notification(A, { id: '4', time: '2025-04-01T09:00:00Z' }));
   assert.equal(latest(db, A.id).city, 'Antananarivo');
   assert.equal(db.history({ agentId: A.id }).total, 3);
 });
@@ -108,7 +107,7 @@ test('history survives a restart and filters work', async () => {
   first.db.close();
 
   const db = openDatabase(path);
-  assert.equal(db.history({}).items[0].eventId, '2'); // newest first
+  assert.equal(db.history({}).items[0].eventId, '2');
   assert.equal(db.history({ name: 'ali' }).total, 1);
   assert.equal(db.history({ country: 'france' }).total, 1);
   assert.equal(db.history({ to: '2025-04-30T23:59:59.999Z' }).total, 1);

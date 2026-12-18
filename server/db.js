@@ -21,7 +21,6 @@ export function openDatabase(path) {
     monitoredAgent: (id) =>
       db.prepare('SELECT agent_id AS id, name, email FROM monitored_agents WHERE agent_id = ?').get(id),
 
-    // Replaces the whole selection. History is kept for agents that are removed.
     setMonitoredAgents(agents) {
       db.exec('BEGIN');
       try {
@@ -37,14 +36,12 @@ export function openDatabase(path) {
 
     hasEvent: (eventId) => !!db.prepare('SELECT 1 FROM auth_events WHERE event_id = ?').get(eventId),
 
-    // Returns false when the event already exists (nothing is overwritten).
     insertEvent: (e) =>
       db.prepare(`INSERT OR IGNORE INTO auth_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
         e.eventId, e.agentId, e.agentName, e.email, e.ipAddress, e.country, e.region, e.city,
         e.latitude, e.longitude, e.geoStatus, e.loginDateTime, new Date().toISOString(),
       ).changes === 1,
 
-    // Events whose lookup failed temporarily, to be retried later.
     pendingGeolocations: (limit = 10) =>
       db.prepare(`SELECT ${EVENT_COLUMNS} FROM auth_events
         WHERE geo_status IN ('unavailable', 'rate_limited') ORDER BY created_at DESC LIMIT ?`).all(limit),
@@ -53,7 +50,6 @@ export function openDatabase(path) {
       db.prepare(`UPDATE auth_events SET country = ?, region = ?, city = ?, latitude = ?, longitude = ?,
         geo_status = ? WHERE event_id = ?`).run(g.country, g.region, g.city, g.latitude, g.longitude, g.status, eventId),
 
-    // Last known location = most recent LOGIN date (not most recently received notification).
     dashboard: () =>
       db.prepare(`SELECT m.agent_id AS id, m.name, m.email, e.ip_address AS ipAddress, e.country, e.city,
           e.geo_status AS geoStatus, e.login_at AS loginDateTime
@@ -66,7 +62,6 @@ export function openDatabase(path) {
       const where = [];
       const params = [];
       const add = (sql, value) => { where.push(sql); params.push(value); };
-      // instr() keeps the search literal: "%" or "_" typed by the user are not wildcards.
       if (agentId) add('agent_id = ?', agentId);
       if (name) add('instr(lower(agent_name), lower(?)) > 0', name);
       if (country) add('instr(lower(country), lower(?)) > 0', country);

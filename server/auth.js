@@ -1,4 +1,3 @@
-// Single administrator account, signed HttpOnly session cookie.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const SESSION_MS = 8 * 3600 * 1000;
@@ -12,7 +11,7 @@ const same = (a, b) => {
 export function createAuth(config) {
   const secret = config.sessionSecret || randomBytes(32).toString('hex');
   const sign = (value) => createHmac('sha256', secret).update(value).digest('base64url');
-  const failures = new Map(); // ip -> { count, until }
+  const failures = new Map();
 
   const isValid = (req) => {
     const cookie = req.headers.cookie?.split(';').map((c) => c.trim()).find((c) => c.startsWith(`${COOKIE}=`));

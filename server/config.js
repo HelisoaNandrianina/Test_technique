@@ -1,6 +1,3 @@
-// All settings come from environment variables: nothing sensitive is hardcoded.
-
-// Only known regions are accepted, so a typo can never send the secret to another host.
 export const REGIONS = {
   us_east_1: 'mypurecloud.com',
   us_east_2: 'use2.us-gov-pure.cloud',
