@@ -4,6 +4,7 @@ import { api } from './api.js';
 import Agents from './Agents.jsx';
 import Dashboard from './Dashboard.jsx';
 import History from './History.jsx';
+import Icon from './Icon.jsx';
 import './style.css';
 
 function Login({ onLogin }) {
@@ -28,7 +29,12 @@ function Login({ onLogin }) {
   );
 }
 
-const TABS = ['Dashboard', 'Agents', 'History'];
+const SUBTITLES = {
+  Dashboard: 'Last known login location of each monitored agent',
+  Agents: 'Choose the agents to monitor',
+  History: 'Previous authentication events',
+};
+const TABS = Object.keys(SUBTITLES);
 
 function App() {
   const [signedIn, setSignedIn] = useState(null); // null = checking
@@ -73,20 +79,24 @@ function App() {
   const showHistory = (agent) => { setHistoryAgent(agent); setTab('History'); };
 
   return (
-    <>
-      <header>
-        <div className="bar">
-        <h1>Agent login locations</h1>
+    <div className="layout">
+      <aside>
+        <div className="brand">Login Locations</div>
         <nav>
           {TABS.map((t) => (
             <button key={t} className={t === tab ? 'active' : ''}
-              onClick={() => { setHistoryAgent(null); setTab(t); }}>{t}</button>
+              onClick={() => { setHistoryAgent(null); setTab(t); }}><Icon name={t} />{t}</button>
           ))}
-          <button onClick={() => api('/logout', { method: 'POST' }).then(() => setSignedIn(false))}>Sign out</button>
         </nav>
-        </div>
-      </header>
+        <button className="signout" onClick={() => api('/logout', { method: 'POST' }).then(() => setSignedIn(false))}>
+          <Icon name="logout" />Sign out
+        </button>
+      </aside>
       <main>
+        <div className="title">
+          <h1>{tab}</h1>
+          <p>{SUBTITLES[tab]}</p>
+        </div>
         {error && <p className="error" role="alert">{error}</p>}
         {tab === 'Dashboard' && <Dashboard data={data} onSelect={showHistory} />}
         {tab === 'Agents' && <Agents onSaved={() => { load(); setTab('Dashboard'); }} />}
@@ -98,7 +108,7 @@ function App() {
           IP geolocation is approximate: it may show a VPN, proxy or internet provider rather than the agent's physical location.
         </p>
       </main>
-    </>
+    </div>
   );
 }
 

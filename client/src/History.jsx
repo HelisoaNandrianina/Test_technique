@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Agent from './Agent.jsx';
+import Pagination from './Pagination.jsx';
 import { api, formatDate, GEO_LABELS } from './api.js';
 
 export default function History({ agent, version, onClearAgent }) {
@@ -29,11 +30,18 @@ export default function History({ agent, version, onClearAgent }) {
         onChange={(e) => { setFilters({ ...filters, [name]: e.target.value }); setPage(1); }} />
     </label>
   );
-  const pages = result ? Math.max(Math.ceil(result.total / result.pageSize), 1) : 1;
 
   return (
     <section className="card scroll">
-      {agent && <div className="row"><h2>History of {agent.name}</h2><button onClick={onClearAgent}>Show all agents</button></div>}
+      {agent && (
+        <div className="card-header">
+          <div>
+            <Agent name={agent.name} />
+            <small>{agent.email}</small>
+          </div>
+          <button onClick={onClearAgent}>← All agents</button>
+        </div>
+      )}
       <div className="row">
         {!agent && field('name', 'Agent name')}
         {field('country', 'Country')}
@@ -52,7 +60,12 @@ export default function History({ agent, version, onClearAgent }) {
                   <td><Agent name={e.agentName} /></td>
                   <td>{e.email}</td>
                   <td className="mono">{e.ipAddress ?? '—'}</td>
-                  <td>{e.country ?? <em>Unknown</em>}{GEO_LABELS[e.geoStatus] && <small className="badge warn">{GEO_LABELS[e.geoStatus]}</small>}</td>
+                  <td>
+                    <span className="stack">
+                      {e.country ?? <span className="badge">Unknown</span>}
+                      {GEO_LABELS[e.geoStatus] && <small className="badge warn">{GEO_LABELS[e.geoStatus]}</small>}
+                    </span>
+                  </td>
                   <td>{e.region ?? '—'}</td>
                   <td>{e.city ?? '—'}</td>
                   <td>{e.latitude != null ? `${e.latitude}, ${e.longitude}` : '—'}</td>
@@ -60,11 +73,7 @@ export default function History({ agent, version, onClearAgent }) {
               ))}
             </tbody>
           </table>
-          <div className="row">
-            <button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-            <span>Page {page} / {pages} — {result.total} event(s)</span>
-            <button disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
-          </div>
+          <Pagination page={page} pageSize={result.pageSize} total={result.total} label="events" onChange={setPage} />
         </>
       )}
     </section>

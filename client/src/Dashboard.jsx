@@ -6,12 +6,11 @@ export default function Dashboard({ data, onSelect }) {
   return (
     <>
       <section className="stats">
-        <div className="card"><span>Monitored agents</span><strong>{data.totalMonitored}</strong></div>
-        <div className="card"><span>With a detected location</span><strong>{data.withLocation}</strong></div>
-        <div className="card">
-          <span>Notification service</span>
-          <strong className={`badge ${data.connectionStatus}`}>{data.connectionStatus}</strong>
-        </div>
+        <Stat label="Monitored agents">{data.totalMonitored}</Stat>
+        <Stat label="With a detected location">{data.withLocation}</Stat>
+        <Stat label="Notification service">
+          <span className={`badge dot ${data.connectionStatus}`}>{data.connectionStatus}</span>
+        </Stat>
       </section>
 
       <section className="card scroll">
@@ -27,7 +26,7 @@ export default function Dashboard({ data, onSelect }) {
                   <td data-label="Email">{a.email}</td>
                   <td data-label="Last IP" className="mono">{a.ipAddress ?? '—'}</td>
                   <td data-label="Country">
-                    <span>
+                    <span className="stack">
                       {a.country ?? <span className="badge">Unknown</span>}
                       {GEO_LABELS[a.geoStatus] && <small className="badge warn">{GEO_LABELS[a.geoStatus]}</small>}
                     </span>
@@ -44,6 +43,14 @@ export default function Dashboard({ data, onSelect }) {
 
       {data.simulatorEnabled && data.agents.length > 0 && <Simulator agents={data.agents} />}
     </>
+  );
+}
+
+function Stat({ label, children }) {
+  return (
+    <div className="card stat">
+      <div><span>{label}</span><strong>{children}</strong></div>
+    </div>
   );
 }
 
@@ -69,7 +76,7 @@ function Simulator({ agents }) {
   return (
     <section className="card tool">
       <h2>Simulate an authentication notification <span className="badge warn">Test tool</span></h2>
-      <form className="row" onSubmit={submit}>
+      <form className="form-grid" onSubmit={submit}>
         <label>Agent
           <select name="agentId">{agents.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.email})</option>)}</select>
         </label>

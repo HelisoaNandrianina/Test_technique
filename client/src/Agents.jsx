@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Agent from './Agent.jsx';
+import Pagination from './Pagination.jsx';
 import { api } from './api.js';
 
 export default function Agents({ onSaved }) {
@@ -25,7 +26,6 @@ export default function Agents({ onSaved }) {
 
   if (!result || !selected) return <p className="card">{error || 'Loading agents…'}</p>;
 
-  const pages = Math.max(Math.ceil(result.total / result.pageSize), 1);
   const toggle = (id) => {
     const next = new Set(selected);
     if (!next.delete(id)) next.add(id);
@@ -57,11 +57,7 @@ export default function Agents({ onSaved }) {
           ))}
         </tbody>
       </table>
-      <div className="row">
-        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-        <span>Page {page} / {pages} — {result.total} agent(s)</span>
-        <button disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
-      </div>
+      <Pagination page={page} pageSize={result.pageSize} total={result.total} label="agents" onChange={setPage} />
     </section>
   );
 }
